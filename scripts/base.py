@@ -533,18 +533,17 @@ def git_is_ssh():
   return False
 
 def get_ssh_base_url():
-  cur_origin = git_get_origin()
-  ind = cur_origin.find(":ONLYOFFICE/")
-  if (ind == -1):
-    return "git@github.com:ONLYOFFICE/"
-  return cur_origin[:ind+12]
+  return "git@github.com:"
+
+def get_sipm_github_owner():
+  return "tzspia"
 
 def git_update(repo, is_no_errors=False, is_current_dir=False, git_owner=""):
   print("[git] update: " + repo)
   owner = git_owner if git_owner else "ONLYOFFICE"
   url = "https://github.com/" + owner + "/" + repo + ".git"
   if git_is_ssh():
-    url = get_ssh_base_url() + repo + ".git"
+    url = get_ssh_base_url() + owner + "/" + repo + ".git"
   folder = get_script_dir() + "/../../" + repo
   if is_current_dir:
     folder = repo
@@ -650,7 +649,7 @@ def update_repositories(repositories):
     value = repositories[repo]
     current_dir = value[1]
     if current_dir == False:
-      git_update(repo, value[0], False)
+      git_update(repo, value[0], False, get_sipm_github_owner())
     else:
       if is_dir(current_dir + "/.git"):
         delete_dir_with_access_error(current_dir);
@@ -659,7 +658,7 @@ def update_repositories(repositories):
         create_dir(current_dir)
       cur_dir = os.getcwd()
       os.chdir(current_dir)
-      git_update(repo, value[0], True)
+      git_update(repo, value[0], True, get_sipm_github_owner())
       os.chdir(cur_dir)
 
 def git_dir():
